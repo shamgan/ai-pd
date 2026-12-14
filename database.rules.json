@@ -1,0 +1,49 @@
+{
+  "rules": {
+    "state": {
+      ".read": true,
+      ".write": "auth != null && auth.token.email == 'shamgan5@gmail.com' && auth.token.email_verified == true && auth.token.firebase.sign_in_provider == 'google.com'",
+      ".validate": "newData.hasChildren(['index'])",
+      "index": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 100" },
+      "ended": { ".validate": "newData.isBoolean()" },
+      "open": { ".validate": "newData.isString() && newData.val().length <= 20" },
+      "$other": { ".validate": false }
+    },
+    "content": {
+      ".read": true,
+      ".write": "auth != null && auth.token.email == 'shamgan5@gmail.com' && auth.token.email_verified == true && auth.token.firebase.sign_in_provider == 'google.com'",
+      "$k": { ".validate": "$k.length <= 60 && newData.isString() && newData.val().length <= 1000" }
+    },
+    "responses": {
+      ".read": true,
+      ".write": "auth != null && auth.token.email == 'shamgan5@gmail.com' && auth.token.email_verified == true && auth.token.firebase.sign_in_provider == 'google.com'",
+      "$item": {
+        "$uid": {
+          ".write": "auth != null && auth.uid == $uid && root.child('state/open').val() == $item && newData.exists() && (!data.exists() || now - data.child('t').val() > 1500)",
+          ".validate": "newData.hasChildren(['v', 't']) && newData.child('t').val() == now && ((newData.child('v').isNumber() && newData.child('v').val() >= 1 && newData.child('v').val() <= 5) || (newData.child('v').isString() && newData.child('v').val().length > 0 && newData.child('v').val().length <= 400))",
+          "v": { ".validate": true },
+          "t": { ".validate": true },
+          "$other": { ".validate": false }
+        }
+      }
+    },
+    "attendance": {
+      ".read": "auth != null && auth.token.email == 'shamgan5@gmail.com' && auth.token.email_verified == true && auth.token.firebase.sign_in_provider == 'google.com'",
+      ".write": "auth != null && auth.token.email == 'shamgan5@gmail.com' && auth.token.email_verified == true && auth.token.firebase.sign_in_provider == 'google.com'",
+      "$uid": {
+        ".write": "auth != null && auth.uid == $uid && root.child('state/open').val() == 'closing' && newData.exists()",
+        ".validate": "newData.hasChildren(['name', 't']) && newData.child('t').val() == now && newData.child('name').isString() && newData.child('name').val().length > 0 && newData.child('name').val().length <= 80",
+        "name": { ".validate": true },
+        "t": { ".validate": true },
+        "$other": { ".validate": false }
+      }
+    },
+    "presence": {
+      ".read": true,
+      "$uid": {
+        ".write": "auth != null && auth.uid == $uid",
+        ".validate": "newData.isNumber()"
+      }
+    }
+  }
+}
