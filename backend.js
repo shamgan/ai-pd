@@ -20,7 +20,7 @@
       let uid = sessionStorage.getItem('aipd-demo-uid');
       if (!uid) { uid = 'u' + Math.random().toString(36).slice(2, 10); sessionStorage.setItem('aipd-demo-uid', uid); }
       this.uid = uid; this.isAdmin = !!wantHost;
-      const db = this._db(); db.presence = db.presence || {}; db.presence[uid] = Date.now(); this._save(db);
+      if (!wantHost) { const db = this._db(); db.presence = db.presence || {}; db.presence[uid] = Date.now(); this._save(db); }
       return { uid, isAdmin: this.isAdmin, email: this.isAdmin ? ADMIN_EMAIL : null };
     }
     async signInAdmin() { this.isAdmin = true; return true; }
@@ -34,7 +34,7 @@
     onContent(cb) { this._sub((db) => cb(db.content || {})); }
     async setContent(k, v) { const db = this._db(); db.content = db.content || {}; if (v === null) delete db.content[k]; else db.content[k] = v; this._save(db); }
     onPresence(cb) { this._sub((db) => cb(Object.keys(db.presence || {}).length)); }
-    async reset() { const db = this._db(); db.responses = {}; db.attendance = {}; db.state = { index: 0, ended: false }; this._save(db); }
+    async reset() { const db = this._db(); db.responses = {}; db.attendance = {}; db.presence = {}; db.state = { index: 0, ended: false }; this._save(db); }
   }
 
   class FirebaseBackend {
@@ -65,16 +65,19 @@
       this.uid = u ? u.uid : null;
       this.email = u && !u.isAnonymous ? u.email : null;
       this.isAdmin = !!(u && !u.isAnonymous && u.emailVerified && this.email === ADMIN_EMAIL);
-      if (this.uid) this._presence();
+      if (this.uid && !this.isAdmin && !wantHost) this._presence();
       return { uid: this.uid, isAdmin: this.isAdmin, email: this.email };
     }
     _presence() {
-      const me = this._ref('presence/' + this.uid);
+      // Participants only (the presenter is not counted). Re-registers itself if the list was cleared by a reset.
+      const me = this._ref('presence/' + this.uid); this._me = me; let connected = false;
       this._ref('.info/connected').on('value', (s) => {
-        if (s.val() === true) { me.onDisconnect().remove(); me.set(firebase.database.ServerValue.TIMESTAMP); }
+        connected = s.val() === true;
+        if (connected) { me.onDisconnect().remove(); me.set(firebase.database.ServerValue.TIMESTAMP); }
       });
+      me.on('value', (s) => { if (!s.exists() && connected && this._me === me) me.set(firebase.database.ServerValue.TIMESTAMP); });
     }
-    async signOut() { await this.auth.signOut(); }
+    async signOut() { if (this._me) { const m = this._me; this._me = null; m.off(); await m.remove().catch(() => {}); } await this.auth.signOut(); }
     async signInAdmin() {
       await this.auth.setPersistence(firebase.auth.Auth.Persistence.SESSION);
       const prov = new firebase.auth.GoogleAuthProvider();
@@ -82,7 +85,6 @@
       const r = await this.auth.signInWithPopup(prov);
       this.uid = r.user.uid; this.email = r.user.email; this.isAdmin = this.email === ADMIN_EMAIL && r.user.emailVerified;
       if (!this.isAdmin) { await this.auth.signOut(); return false; }
-      if (this.isAdmin) this._presence();
       return this.isAdmin;
     }
     onState(cb) { this._ref('state').on('value', (s) => cb(s.val() || { index: 0, ended: false })); }
@@ -94,7 +96,7 @@
     onContent(cb) { this._ref('content').on('value', (s) => cb(s.val() || {})); }
     setContent(k, v) { return this._ref('content/' + k).set(v); }
     onPresence(cb) { this._ref('presence').on('value', (s) => cb(s.numChildren())); }
-    reset() { return this._ref().update({ responses: null, attendance: null, state: { index: 0, ended: false } }); }
+    async reset() { await this._ref().update({ responses: null, attendance: null, state: { index: 0, ended: false } }); await this._ref('presence').remove().catch(() => {}); }
   }
 
   window.makeBackend = function () {
