@@ -10,4 +10,4 @@ window.FIREBASE_CONFIG = {
 };
 
 // Optional: reCAPTCHA v3 site key for Firebase App Check (invisible bot protection)
-window.APPCHECK_SITE_KEY = '';
+window.APPCHECK_SITE_KEY = '6LeWyEcuAAAAAF3ccVPkaWqlQG3FF0l-YSfCeACY'; // public site key (not a secret)

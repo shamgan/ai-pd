@@ -40,8 +40,11 @@
   class FirebaseBackend {
     constructor(config) {
       firebase.initializeApp(config);
-      // App Check: invisible bot protection (reCAPTCHA v3), active when a site key is configured
-      if (window.APPCHECK_SITE_KEY && firebase.appCheck) firebase.appCheck().activate(new firebase.appCheck.ReCaptchaV3Provider(window.APPCHECK_SITE_KEY), true);
+      // App Check: invisible bot protection (reCAPTCHA Enterprise / Fraud Defense), active when a site key is configured
+      if (window.APPCHECK_SITE_KEY && firebase.appCheck) {
+        if (/[?&]host/.test(location.search)) document.documentElement.classList.add('is-host');
+        firebase.appCheck().activate(new firebase.appCheck.ReCaptchaEnterpriseProvider(window.APPCHECK_SITE_KEY), true);
+      }
       this.auth = firebase.auth();
       // the presenter's session is kept only for this tab, so closing it signs out on shared computers
       this.auth.setPersistence(firebase.auth.Auth.Persistence.SESSION).catch(() => {});

@@ -308,3 +308,4 @@ input[type=range]{width:100%;accent-color:var(--m);height:40px}
 .board .rows.six > *{padding-top:10px;padding-bottom:10px}
 .board .hero .endnote{font-size:32px;color:#fff;opacity:.92;margin:6px 0 26px}
 .flow .hero .endnote{font-size:16px;color:#fff;margin:4px 0 10px}
+.is-host .grecaptcha-badge{visibility:hidden}
