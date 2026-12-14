@@ -40,12 +40,12 @@ window.DECK = (() => {
 
   add({ id: 'news1', type: 'news', good: true, title: 'כשהבינה המלאכותית עזרה', items: [
     ['N12', 'ניצל משבץ מוחי בזכות שיבוש בשיחה עם ChatGPT', 'https://www.mako.co.il/news-money/tech12/Article-56df43d528a52a1026.htm'],
-    ['כאן', '"שני אנשים לא שמו לב שאבא לא בסדר. אבל ChatGPT זיהה"', 'https://www.kan.org.il/content/kan-news/local/1128140/'],
-    ['כאן 11', 'משרד החינוך: מבחנים פנימיים שייבדקו בבינה מלאכותית', 'https://www.kan.org.il/content/kan-news/local/750225/']] });
+    ['כאן 11', 'משרד החינוך: מבחנים פנימיים שייבדקו בבינה מלאכותית', 'https://www.kan.org.il/content/kan-news/local/750225/'],
+    ['כאן', '"שני אנשים לא שמו לב שאבא לא בסדר. אבל ChatGPT זיהה"', 'https://www.kan.org.il/content/kan-news/local/1128140/']] });
   add({ id: 'news2', type: 'news', good: false, title: 'כשהבינה המלאכותית הזיקה', items: [
     ['N12', 'תלמידים בצפון עשו שיימינג למורים באמצעות AI', 'https://www.mako.co.il/news-education/2026_q4/Article-51bd804aa0c22a1027.htm'],
-    ['N12', 'הונאות ה-AI שגונבות מיליארדים מהציבור', 'https://www.mako.co.il/news-money/tech12/Article-df76b726a3752a1026.htm'],
     ['כאן 11', 'ייעוץ קטלני: הפחיתה את מינון התרופות בעידוד הבינה המלאכותית', 'https://www.kan.org.il/content/kan-news/newstv/p-963853/s1/1114227/'],
+    ['N12', 'הונאות ה-AI שגונבות מיליארדים מהציבור', 'https://www.mako.co.il/news-money/tech12/Article-df76b726a3752a1026.htm'],
     ['כאן 11', 'סרטוני הפייק על המלחמה: איך לזהות AI?', 'https://www.kan.org.il/content/kan-news/newstv/p-963853/s2/1008927/']] });
 
   q('q2', 'rose', 'מה הכתבות מלמדות אותנו?', 'ממה באמת צריך לחשוש, ומה כדאי לאמץ?');
