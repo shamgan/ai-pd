@@ -1,7 +1,7 @@
 (function () {
   'use strict';
   const PAL = {
-    violet: ['#7C3AED', '#EDE9FE', '#5B21B6'], rose: ['#E11D48', '#FFE4E6', '#9F1239'], amber: ['#F59E0B', '#FEF3C7', '#B45309'],
+    violet: ['#7C3AED', '#EDE9FE', '#5B21B6'], rose: ['#E11D48', '#FFE4E6', '#9F1239'], amber: ['#D97706', '#FEF3C7', '#B45309'],
     teal: ['#0D9488', '#CCFBF1', '#115E59'], blue: ['#2563EB', '#DBEAFE', '#1E40AF'], green: ['#16A34A', '#DCFCE7', '#166534'],
   };
   const ORDER = ['violet', 'rose', 'amber', 'teal', 'blue', 'green'];
@@ -41,10 +41,10 @@
   const R = {};
   R.title = (s) => `<section class="sl dark" style="${pv('violet')}">${dots()}
     <div class="hero">${tx(s, 'chip', s.chip, 'div', 'chip amber')}${tx(s, 'title', s.title, 'h1')}${tx(s, 'sub', s.sub, 'p', 'sub')}${tx(s, 'name', s.name, 'p', 'name')}</div></section>`;
-  R.end = (s) => `<section class="sl dark" style="${pv('violet')}">${dots()}<div class="hero center-v">${tx(s, 'title', s.title, 'h1')}${tx(s, 'name', s.name, 'p', 'sub')}</div></section>`;
+  R.end = (s) => `<section class="sl dark" style="${pv('violet')}">${dots()}<div class="hero center-v">${tx(s, 'title', s.title, 'h1')}${s.note ? tx(s, 'note', s.note, 'p', 'endnote') : ''}${tx(s, 'name', s.name, 'p', 'sub')}</div></section>`;
   R.divider = (s) => `<section class="sl dark" style="${pv('violet')}">${dots()}<div class="hero center-v">${tx(s, 'chip', s.chip, 'div', 'chip amber')}${tx(s, 'title', s.title, 'h1')}</div></section>`;
   function dots() { return `<div class="dots" aria-hidden="true"><span class="d1"></span><span class="d2"></span><span class="d3"></span><span class="d4"></span><span class="d5"></span><span class="d6"></span></div>`; }
-  R.agenda = (s) => `<section class="sl light">${tx(s, 'title', s.title, 'h2', 'h-big')}<div class="rows">${s.items.map((it, i) => `
+  R.agenda = (s) => `<section class="sl light">${tx(s, 'title', s.title, 'h2', 'h-big')}<div class="rows${s.items.length > 5 ? ' six' : ''}">${s.items.map((it, i) => `
     <div class="row" style="${pv(ORDER[i])}"><span class="num">${i + 1}</span>${tx(s, 'i' + i, it[1], 'span', 'rtext')}${tx(s, 't' + i, it[0], 'span', 'pill')}</div>`).join('')}</div></section>`;
   R.rows = (s) => `<section class="sl light">${tx(s, 'title', s.title, 'h2', 'h-big')}<div class="rows">${s.items.map((it, i) => `
     <div class="row" style="${pv(ORDER[i])}"><span class="ic">${ico(it[0])}</span><span class="rtext"><b>${tx(s, 'l' + i, it[1])}</b> ${tx(s, 'x' + i, it[2])}</span>${tx(s, 't' + i, it[3], 'span', 'pill')}</div>`).join('')}</div></section>`;
@@ -247,7 +247,7 @@
       <p class="hint">התגובה אנונימית ותוצג על הלוח בלי שם</p><button type="submit" class="send">שליחה</button></form>`;
   }
   function doneView(s, mine) {
-    const shown = s.type === 'statement' ? `בחרת: <b>${mine.v}</b> מתוך 5` : esc(mine.v);
+    const shown = s.type === 'statement' ? `בחרת: <b>${esc(mine.v)}</b> מתוך 5` : esc(mine.v);
     return `<div class="done" style="${pv(s.color || 'rose')}"><span class="ic big">${ico('circle-check')}</span><h2>תודה! התגובה נשלחה</h2>
       <p class="mine-box">${shown}</p><button class="ghost" data-a="editmine">${ico('pencil')} שינוי התגובה</button>
       <p class="hint">התשובות של כולם יוצגו על הלוח בעוד רגע</p></div>`;
