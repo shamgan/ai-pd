@@ -299,3 +299,6 @@ input[type=range]{width:100%;accent-color:var(--m);height:40px}
 .board .wall.xl .note,.board .wall.l .note{padding:22px 24px}
 .flow .hist{padding-top:30px}
 .flow .missing{display:none}
+
+.board .teased .card.col{min-height:450px}
+.board .teased .banner{margin-top:22px;padding:16px 26px}

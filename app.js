@@ -122,9 +122,10 @@
   R.course = (s) => `<section class="sl light">${head(s, 'blue')}<div class="cards4">${s.items.map((it, i) => `
     <div class="card center" style="${pv(ORDER[i])}"><span class="numdot">${i + 1}</span><span class="ic big">${ico(it[0])}</span>${tx(s, 'i' + i, it[1], 'p', 'ctitle')}</div>`).join('')}</div>
     <div class="banner" style="${pv('amber')}"><span class="ic">${ico('wand-sparkles')}</span><p><b>${tx(s, 'bh', s.bannerHead)}</b> ${tx(s, 'b', s.banner)}</p></div></section>`;
-  R.compare = (s) => `<section class="sl light">${head(s, 'teal', true)}<div class="cmp">
+  R.compare = (s) => `<section class="sl light${s.tease ? ' teased' : ''}">${head(s, 'teal', true)}<div class="cmp">
     <div class="card col" style="${pv('teal')}"><div class="chead"><span class="ic">${ico('mic')}</span><b>היום</b></div><ul>${s.now.map((t, i) => tx(s, 'n' + i, t, 'li')).join('')}</ul></div>
-    <div class="card col gray"><div class="chead"><span class="ic">${ico('keyboard')}</span><b>פעם</b></div><ul>${s.then.map((t, i) => tx(s, 't' + i, t, 'li')).join('')}</ul></div></div></section>`;
+    <div class="card col gray"><div class="chead"><span class="ic">${ico('keyboard')}</span><b>פעם</b></div><ul>${s.then.map((t, i) => tx(s, 't' + i, t, 'li')).join('')}</ul></div></div>
+    ${s.tease ? `<div class="banner" style="${pv('amber')}"><span class="ic">${ico('sparkles')}</span>${tx(s, 'tease', s.tease, 'p')}</div>` : ''}</section>`;
   R.demo = (s) => `<section class="sl light">${head(s, 'rose')}<div class="cmp">
     <div class="card col" style="${pv('teal')}"><div class="chead"><span class="ic">${ico('mic')}</span><b>היום: מדברים</b></div>${tx(s, 'now', s.now, 'p', 'quote')}</div>
     <div class="card col gray"><div class="chead"><span class="ic">${ico('keyboard')}</span><b>פעם: מקלידים</b></div>${tx(s, 'then', s.then, 'p', 'mono')}</div></div>
