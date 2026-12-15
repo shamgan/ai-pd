@@ -144,7 +144,18 @@
     st.style.top = `calc(50% - ${room / 2}px)`;
     st.style.transform = `translate(-50%,-50%) scale(${k})`;
   }
-  window.addEventListener('resize', () => { fitStage(); if (mode === 'phone') { lastPhoneKey = ''; renderPhone(); } });
+  // Is the person typing in a field right now? (phone keyboards resize the window)
+  const typing = () => { const a = document.activeElement; return !!(a && /input|textarea/i.test(a.tagName) && a.type !== 'range' && app.contains(a)); };
+  let lastWide = null;
+  const isWide = () => window.innerWidth >= 1000 && window.innerHeight >= 560;
+  window.addEventListener('resize', () => {
+    fitStage();
+    if (mode !== 'phone') return;
+    // Opening the on-screen keyboard fires resize: never rebuild the form under the person's fingers
+    if (typing()) return;
+    const w = isWide();
+    if (w !== lastWide) { lastWide = w; lastPhoneKey = ''; renderPhone(); }
+  });
   function renderBoard() {
     const i = Math.max(0, Math.min(DECK.length - 1, state.index || 0));
     const s = DECK[i];
@@ -217,7 +228,8 @@
     if (!force && INTERACTIVE[s.type] && k === lastPhoneKey) return;
     lastPhoneKey = k;
     // Wide screens (laptop / projector) mirror the board full-screen when there is nothing to fill in
-    if (!INTERACTIVE[s.type] && window.innerWidth >= 1000 && window.innerHeight >= 560) {
+    lastWide = isWide();
+    if (!INTERACTIVE[s.type] && lastWide) {
       app.className = 'board mirror';
       app.innerHTML = `<div class="stage">${renderSlide(s, { mode: 'board' })}</div>`;
       fitStage(); icons(); return;
@@ -332,7 +344,7 @@
     if (started) return; started = true;
     mode = me.isAdmin && WANT_HOST ? 'board' : 'phone';
     if (mode === 'board') bindBoard();
-    be.onContent((c) => { content = c; render(true); });
+    be.onContent((c) => { content = c; if (mode === 'phone' && typing()) return; render(true); });
     be.onState((s) => { const changed = s.index !== state.index || s.ended !== state.ended; state = s; if (changed) { editMine = false; lastPhoneKey = ''; } render(changed); });
     be.onResponses((r) => { responses = r; if (mode === 'board') { const s = DECK[state.index || 0]; if (INTERACTIVE[s.type] || s.type === 'stats' || s.type === 'wall') render(); else updateCounters(); } else { const s = DECK[state.index || 0]; if (s.type === 'stats' || s.type === 'wall' || state.ended) render(true); else if (INTERACTIVE[s.type]) render(); } });
     be.onPresence((n) => { presence = n; updateCounters(); });
