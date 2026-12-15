@@ -23,6 +23,7 @@
       if (!wantHost) { const db = this._db(); db.presence = db.presence || {}; db.presence[uid] = Date.now(); this._save(db); }
       return { uid, isAdmin: this.isAdmin, email: this.isAdmin ? ADMIN_EMAIL : null };
     }
+    prepareAdmin() { return Promise.resolve(); }
     async signInAdmin() { this.isAdmin = true; return true; }
     async signOut() { this.isAdmin = false; }
     onState(cb) { this._sub((db) => cb(db.state || { index: 0, ended: false })); }
@@ -78,11 +79,17 @@
       me.on('value', (s) => { if (!s.exists() && connected && this._me === me) me.set(firebase.database.ServerValue.TIMESTAMP); });
     }
     async signOut() { if (this._me) { const m = this._me; this._me = null; m.off(); await m.remove().catch(() => {}); } await this.auth.signOut(); }
+    prepareAdmin() { return this.auth.setPersistence(firebase.auth.Auth.Persistence.SESSION); }
     async signInAdmin() {
-      await this.auth.setPersistence(firebase.auth.Auth.Persistence.SESSION);
+      // Called straight from the tap, with no await before the popup, so phones don't block it
       const prov = new firebase.auth.GoogleAuthProvider();
       prov.setCustomParameters({ login_hint: ADMIN_EMAIL, prompt: 'select_account' });
-      const r = await this.auth.signInWithPopup(prov);
+      let r;
+      try { r = await this.auth.signInWithPopup(prov); }
+      catch (e) {
+        if (e && e.code === 'auth/popup-blocked') { await this.auth.signInWithRedirect(prov); return false; }
+        throw e;
+      }
       this.uid = r.user.uid; this.email = r.user.email; this.isAdmin = this.email === ADMIN_EMAIL && r.user.emailVerified;
       if (!this.isAdmin) { await this.auth.signOut(); return false; }
       return this.isAdmin;

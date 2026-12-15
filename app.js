@@ -312,9 +312,16 @@
     if (WANT_HOST && !me.isAdmin) {
       app.className = 'msg';
       app.innerHTML = `<div class="msgbox"><h1>מסך המנחה</h1><p>הכניסה למסך המנחה מותרת רק לנדב.</p><button class="send" id="gsi">כניסה עם Google</button></div>`;
-      document.getElementById('gsi').onclick = async () => {
-        try { const ok = await be.signInAdmin(); if (ok) { me.isAdmin = true; start(); } else alert('החשבון הזה אינו חשבון המנחה.'); }
-        catch (e) { alert('הכניסה נכשלה: ' + e.message); }
+      await be.prepareAdmin().catch(() => {});
+      const btn = document.getElementById('gsi'); let busy = false;
+      btn.onclick = async () => {
+        if (busy) return; busy = true; btn.disabled = true; btn.textContent = 'פותח את חלון הכניסה...';
+        try { const ok = await be.signInAdmin(); if (ok) { me.isAdmin = true; start(); return; } if (be.isAdmin === false && be.email) alert('החשבון הזה אינו חשבון המנחה.'); }
+        catch (e) {
+          const quiet = ['auth/cancelled-popup-request', 'auth/popup-closed-by-user', 'auth/user-cancelled'];
+          if (!quiet.includes(e && e.code)) alert('הכניסה לא הצליחה. נסו שוב בעוד רגע.');
+        }
+        busy = false; btn.disabled = false; btn.textContent = 'כניסה עם Google';
       };
       return;
     }
