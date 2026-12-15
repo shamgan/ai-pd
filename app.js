@@ -138,9 +138,13 @@
   // ---------- presenter (board) ----------
   function fitStage() {
     const st = document.querySelector('.stage'); if (!st) return;
-    const k = Math.min(window.innerWidth / 1600, window.innerHeight / 900);
+    const bar = document.querySelector('.ctrl');
+    const room = bar && window.matchMedia('(max-width: 1000px), (pointer: coarse)').matches ? bar.offsetHeight : 0;
+    const k = Math.min(window.innerWidth / 1600, (window.innerHeight - room) / 900);
+    st.style.top = `calc(50% - ${room / 2}px)`;
     st.style.transform = `translate(-50%,-50%) scale(${k})`;
   }
+  window.addEventListener('resize', () => { fitStage(); if (mode === 'phone') { lastPhoneKey = ''; renderPhone(); } });
   function renderBoard() {
     const i = Math.max(0, Math.min(DECK.length - 1, state.index || 0));
     const s = DECK[i];
@@ -166,7 +170,6 @@
   const openFor = (n) => (INTERACTIVE[DECK[n].type] ? DECK[n].id : null);
   function go(d) { const n = Math.max(0, Math.min(DECK.length - 1, (state.index || 0) + d)); if (n !== state.index) be.setState({ index: n, open: openFor(n) }); }
   function bindBoard() {
-    window.addEventListener('resize', fitStage);
     document.addEventListener('keydown', (e) => {
       if (mode !== 'board' || e.target.isContentEditable || /input|textarea/i.test(e.target.tagName)) return;
       if (['ArrowLeft', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); go(1); }
@@ -213,6 +216,12 @@
     if (!force && INTERACTIVE[s.type] && k === lastPhoneKey && document.activeElement && /input|textarea/i.test(document.activeElement.tagName)) return;
     if (!force && INTERACTIVE[s.type] && k === lastPhoneKey) return;
     lastPhoneKey = k;
+    // Wide screens (laptop / projector) mirror the board full-screen when there is nothing to fill in
+    if (!INTERACTIVE[s.type] && window.innerWidth >= 1000 && window.innerHeight >= 560) {
+      app.className = 'board mirror';
+      app.innerHTML = `<div class="stage">${renderSlide(s, { mode: 'board' })}</div>`;
+      fitStage(); icons(); return;
+    }
     app.className = 'phoneview';
     let body;
     if (INTERACTIVE[s.type]) body = mine && !editMine ? doneView(s, mine) : formView(s, mine);
