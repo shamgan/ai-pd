@@ -39,7 +39,7 @@
   // ---------- slide renderers ----------
   // ctx: {mode:'board'|'flow', summary:bool}
   const R = {};
-  R.title = (s) => `<section class="sl dark" style="${pv('violet')}">${dots()}
+  R.title = (s, c) => `<section class="sl dark" style="${pv('violet')}">${c && c.mode === 'board' ? `<aside class="tjoin"><div class="qr">${qrSvg(JOIN_URL, 320)}</div><b>סרקו כדי להצטרף</b><span class="url" dir="ltr">${esc(shortUrl())}</span><span class="counter"><span class="cn">${presence}</span> מחוברים</span></aside>` : dots()}
     <div class="hero">${tx(s, 'chip', s.chip, 'div', 'chip amber')}${tx(s, 'title', s.title, 'h1')}${tx(s, 'sub', s.sub, 'p', 'sub')}${tx(s, 'name', s.name, 'p', 'name')}</div></section>`;
   R.end = (s) => `<section class="sl dark" style="${pv('violet')}">${dots()}<div class="hero center-v">${tx(s, 'title', s.title, 'h1')}${s.note ? tx(s, 'note', s.note, 'p', 'endnote') : ''}${tx(s, 'name', s.name, 'p', 'sub')}</div></section>`;
   R.divider = (s) => `<section class="sl dark" style="${pv('violet')}">${dots()}<div class="hero center-v">${tx(s, 'chip', s.chip, 'div', 'chip amber')}${tx(s, 'title', s.title, 'h1')}</div></section>`;
@@ -334,6 +334,7 @@
     const p = document.querySelector('.ctrl .pres'); if (p) p.lastChild.textContent = ' ' + presence;
     const s = DECK[state.index || 0];
     if (s && s.type === 'line') { const c = document.querySelector('.join .cn'); if (c) c.textContent = presence; }
+    if (s && s.type === 'title') { const c = document.querySelector('.tjoin .cn'); if (c) c.textContent = presence; }
   }
   boot();
 })();
